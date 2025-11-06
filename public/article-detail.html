@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บทความ</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .article-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            line-height: 1.8; /* ทำให้อ่านง่ายขึ้น */
+        }
+        .article-content h2 {
+            margin-top: 0;
+            color: #004d40;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1 id="article-title-header">กำลังโหลด...</h1>
+    </header>
+    <main>
+        <a href="/articles.html" class="btn" style="margin-bottom: 20px;">&laquo; กลับไปหน้ารวมบทความ</a>
+
+        <div id="article-content-container" class="article-content">
+            <p>กำลังโหลดเนื้อหา...</p>
+        </div>
+    </main>
+    <footer><p><strong>Active Senior:</strong> ขยับกาย สบายใจ</p></footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // 1. อ่าน ID บทความจาก URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const articleId = urlParams.get('id');
+
+            const container = document.getElementById('article-content-container');
+            const headerTitle = document.getElementById('article-title-header');
+
+            if (!articleId) {
+                container.innerHTML = "ไม่พบบทความ";
+                return;
+            }
+
+            // 2. ไปที่ Back-End เพื่อขอ "เนื้อหาเต็ม" ของบทความ ID นี้
+            fetch(`/api/articles/${articleId}`)
+                .then(response => response.json())
+                .then(data => {
+                    const article = data.data;
+
+                    // 3. ใส่หัวข้อ
+                    headerTitle.innerText = article.title;
+
+                    // 4. ใส่เนื้อหา (และแปลง \n ให้เป็น <br> เพื่อขึ้นบรรทัดใหม่ใน HTML)
+                    const formattedContent = article.fullContent.replace(/\n/g, '<br>');
+
+                    container.innerHTML = `
+                        <h2>${article.title}</h2>
+                        <p>${formattedContent}</p>
+                    `;
+                })
+                .catch(error => { console.error('Error fetching article detail:', error); });
+        });
+    </script>
+</body>
+</html>

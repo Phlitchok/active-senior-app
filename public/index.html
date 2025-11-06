@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คู่มือออกกำลังกาย (Express)</title>
+    <link rel="stylesheet" href="styles.css">
+
+        
+       
+<style>
+     /* เพิ่มใน <head> ของ index.html ครับ */
+    .special-card {
+        background-color: #f0f4f8; /* สีฟ้าอ่อนๆ */
+        border: 1px solid #00796b;
+    }
+
+        
+
+
+</style>
+
+</head>
+<body>
+    <header>
+
+
+        <h1>คู่มือการออกกำลังกายสำหรับผู้สูงอายุ</h1>
+
+         <br>
+        <strong>
+        Active Senior
+        </strong>
+    </header>
+
+   
+    <main>
+        <section class="exercise-categories">
+            <h2>เลือกประเภทการออกกำลังกาย</h2>
+            <div id="category-grid-container" class="category-grid">
+                <p>กำลังโหลดข้อมูล...</p>
+            </div>
+        </section>
+    </main>
+    <footer><p><strong>ข้อควรระวัง:</strong> ควรปรึกษาแพทย์ก่อนออกกำลังกาย</p></footer>
+
+    <script>
+       document.addEventListener("DOMContentLoaded", () => {
+        fetch('/api/categories') 
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('category-grid-container');
+                container.innerHTML = ""; 
+
+
+               
+
+
+                // 1. วนลูปสร้างการ์ดออกกำลังกาย (เหมือนเดิม)
+                data.data.forEach(category => {
+                    const card = document.createElement('div');
+                    card.className = 'category-card';
+                    card.innerHTML = `
+
+                        <h3>${category.Name}</h3>
+                        <a href="details.html?category_id=${category.Id}" class="btn">ดูท่าทั้งหมด</a>
+                    `;
+                    container.appendChild(card);
+                });
+
+                // ********* NEU! (ใหม่!) *********
+                // 2. สร้างการ์ด "ดนตรีผ่อนคลาย" ด้วยตนเอง
+                const musicCard = document.createElement('div');
+                musicCard.className = 'category-card special-card'; // ใช้คลาส CSS ใหม่
+                musicCard.innerHTML = `
+
+                    <h3>ดนตรีผ่อนคลาย</h3>
+                    <p>ฟังเพื่อความสงบและสบายใจ</p>
+                    <a href="music.html" class="btn">เปิดฟัง</a>
+                `;
+                container.appendChild(musicCard);
+                // *******************************
+
+                  
+                // ********* NEU! (ใหม่!) *********
+                // 3. สร้างการ์ด "บทความ"
+                const articleCard = document.createElement('div');
+                articleCard.className = 'category-card special-card'; // ใช้คลาสสีฟ้าอ่อนเหมือนกัน
+                articleCard.innerHTML = `
+
+                    <h3>บทความน่ารู้</h3>
+                    <p>เคล็ดลับสุขภาพสำหรับวัยเก๋า</p>
+                    <a href="articles.html" class="btn">อ่านบทความ</a>
+                `;
+                container.appendChild(articleCard);
+                // *******************************
+
+            
+
+            })
+            .catch(error => {
+                console.error('Error fetching categories:', error);
+                const container = document.getElementById('category-grid-container');
+                container.innerHTML = "<p style='color: red;'><strong>เกิดข้อผิดพลาด...</strong></p>";
+            });
+        });
+    </script>
+</body>
+</html>

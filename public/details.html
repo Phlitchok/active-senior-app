@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายละเอียดท่าออกกำลังกาย</title>
+    <link rel="stylesheet" href="styles.css">
+    
+    <style>
+        .exercise-list {
+            display: grid;
+            gap: 20px;
+        }
+        .exercise-card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .exercise-card h3 {
+            margin-top: 0;
+            color: #004d40;
+        }
+
+        /* ********* NEU! (ใหม่!) ********* */
+        /* CSS นี้สำหรับทำให้วิดีโอแสดงผลพอดีกับหน้าจอ (Responsive) */
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            height: 0;
+            overflow: hidden;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        /* ******************************* */
+    </style>
+</head>
+<body>
+    <header>
+        <h1>รายละเอียดท่าออกกำลังกาย</h1>
+    </header>
+
+    <main>
+        <a href="/" class="btn" style="margin-bottom: 20px;">&laquo; กลับหน้าหลัก</a>
+        <div id="exercise-list-container" class="exercise-list">
+            <p>กำลังโหลดท่าออกกำลังกาย...</p>
+        </div>
+    </main>
+
+    <footer>
+        <p><strong>ข้อควรระวัง:</strong> ควรปรึกษาแพทย์ก่อนเริ่มออกกำลังกาย</p>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const categoryId = urlParams.get('category_id');
+            const container = document.getElementById('exercise-list-container');
+
+            if (!categoryId) {
+                container.innerHTML = "<p>ไม่พบรหัสหมวดหมู่</p>";
+                return;
+            }
+
+            fetch(`/api/exercises/${categoryId}`)
+                .then(response => response.json())
+                .then(data => {
+                    container.innerHTML = ""; 
+
+                    if (data.data.length === 0) {
+                        container.innerHTML = "<p>ไม่พบท่าออกกำลังกายในหมวดนี้</p>";
+                        return;
+                    }
+
+                    data.data.forEach(ex => {
+                        const card = document.createElement('div');
+                        card.className = 'exercise-card';
+
+                        // ********* NEU! (ใหม่!) *********
+                        // 1. สร้างตัวแปรสำหรับเก็บ HTML วิดีโอ (ถ้ามี)
+                        let videoHtml = '';
+                        if (ex.youtubeId) {
+                            videoHtml = `
+                                <div class="video-container">
+                                    <iframe 
+                                        src="https://www.youtube.com/embed/${ex.youtubeId}" 
+                                        frameborder="0" 
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                        allowfullscreen>
+                                    </iframe>
+                                </div>
+                            `;
+                        }
+                        
+                        // 2. ใส่ตัวแปร videoHtml ลงใน card.innerHTML
+                        card.innerHTML = `
+                            ${videoHtml}
+                            <h3>${ex.Name}</h3>
+                            <p>${ex.Description}</p>
+                        `;
+                        // *******************************
+                        
+                        container.appendChild(card);
+                    });
+
+                })
+                .catch(error => {
+                    console.error('Error fetching exercises:', error);
+                    container.innerHTML = "<p style='color: red;'><strong>เกิดข้อผิดพลาด:</strong> ไม่สามารถโหลดข้อมูลได้</p>";
+                });
+        });
+    </script>
+</body>
+</html>

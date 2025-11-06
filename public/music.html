@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ดนตรีผ่อนคลาย</title>
+    <link rel="stylesheet" href="styles.css">
+
+    <style>
+        .music-list { display: grid; gap: 20px; }
+        .music-card { background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .music-card h3 { margin-top: 0; color: #004d40; }
+        .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; margin-bottom: 15px; border-radius: 8px; }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>ดนตรีผ่อนคลาย</h1>
+    </header>
+
+    <main>
+        <a href="/" class="btn" style="margin-bottom: 20px;">&laquo; กลับหน้าหลัก</a>
+        <div id="music-list-container" class="music-list">
+            <p>กำลังโหลดรายการ...</p>
+        </div>
+    </main>
+
+    <footer>
+        <p><strong>Active Senior:</strong> ขยับกาย สบายใจ</p>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const container = document.getElementById('music-list-container');
+
+            // 1. ไปที่ Back-End เพื่อขอข้อมูลดนตรี
+            fetch('/api/music')
+                .then(response => response.json())
+                .then(data => {
+                    container.innerHTML = ""; // ล้าง "กำลังโหลด..."
+
+                    // 2. วนลูปข้อมูลดนตรีที่ได้มา
+                    data.data.forEach(music => {
+                        const card = document.createElement('div');
+                        card.className = 'music-card';
+
+                        // 3. สร้าง HTML (รวมวิดีโอ)
+                        card.innerHTML = `
+                            <div class="video-container">
+                                <iframe 
+                                    src="https://www.youtube.com/embed/${music.youtubeId}" 
+                                    frameborder="0" 
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                    allowfullscreen>
+                                </iframe>
+                            </div>
+                            <h3>${music.Title}</h3>
+                            <p>${music.Description}</p>
+                        `;
+
+                        container.appendChild(card);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error fetching music:', error);
+                    container.innerHTML = "<p style='color: red;'><strong>เกิดข้อผิดพลาด:</strong> ไม่สามารถโหลดข้อมูลได้</p>";
+                });
+        });
+    </script>
+</body>
+</html>

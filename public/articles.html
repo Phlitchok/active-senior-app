@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บทความน่ารู้</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .article-list { display: grid; gap: 20px; }
+        .article-card { background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .article-card h3 { margin-top: 0; color: #004d40; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>บทความสุขภาพน่ารู้</h1>
+    </header>
+    <main>
+        <a href="/" class="btn" style="margin-bottom: 20px;">&laquo; กลับหน้าหลัก</a>
+        <div id="article-list-container" class="article-list">
+            <p>กำลังโหลดบทความ...</p>
+        </div>
+    </main>
+    <footer><p><strong>Active Senior:</strong> ขยับกาย สบายใจ</p></footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const container = document.getElementById('article-list-container');
+
+            // 1. ไปที่ Back-End เพื่อขอ "รายการ" บทความ
+            fetch('/api/articles')
+                .then(response => response.json())
+                .then(data => {
+                    container.innerHTML = ""; // ล้าง "กำลังโหลด..."
+
+                    // 2. วนลูปสร้างการ์ดบทความ (แบบย่อ)
+                    data.data.forEach(article => {
+                        const card = document.createElement('div');
+                        card.className = 'article-card';
+
+                        card.innerHTML = `
+                            <h3>${article.title}</h3>
+                            <p>${article.summary}</p>
+                            <a href="article-detail.html?id=${article.id}" class="btn">อ่านต่อ &raquo;</a>
+                        `;
+                        container.appendChild(card);
+                    });
+                })
+                .catch(error => { console.error('Error fetching articles:', error); });
+        });
+    </script>
+</body>
+</html>
